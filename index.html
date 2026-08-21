@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>汤姆赛车 · Tom Racing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ========== 开始界面 ========== -->
+    <section id="menuScene" class="scene scene--active">
+      <div class="sky-bg">
+        <div class="cloud cloud--1"></div>
+        <div class="cloud cloud--2"></div>
+        <div class="cloud cloud--3"></div>
+        <div class="sun"></div>
+      </div>
+
+      <div class="menu-content">
+        <div class="title-block">
+          <div class="title-tag">经典卡通跑酷</div>
+          <h1 class="game-title">
+            <span class="title-line title-line--top">汤姆</span>
+            <span class="title-line title-line--bottom">赛车</span>
+          </h1>
+          <div class="title-sub">TOM RACING</div>
+        </div>
+
+        <div class="menu-buttons">
+          <button class="btn btn--primary" data-action="start">
+            <span class="btn-text">开始游戏</span>
+            <span class="btn-shadow"></span>
+          </button>
+          <button class="btn btn--ghost" data-action="howto">
+            <span class="btn-text">操作说明</span>
+            <span class="btn-shadow"></span>
+          </button>
+        </div>
+
+        <div class="highscore-badge">
+          <span class="trophy">🏆</span>
+          <span class="hs-label">最高分</span>
+          <span class="hs-value" id="menuHighScore">0</span>
+        </div>
+
+        <div class="menu-footer">空格跳跃 · 下键蹲下 · 收集奶酪</div>
+      </div>
+    </section>
+
+    <!-- ========== 赛道选择界面 ========== -->
+    <section id="trackScene" class="scene">
+      <div class="track-bg"></div>
+      <div class="track-wrap">
+        <button class="back-btn" data-action="back-to-menu" aria-label="返回">
+          <span>←</span>
+        </button>
+        <h2 class="scene-title">选择赛道</h2>
+        <div class="track-grid" id="trackGrid">
+          <!-- 由 JS 注入 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 游戏界面 ========== -->
+    <section id="gameScene" class="scene">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- HUD -->
+      <div class="hud">
+        <div class="hud-left">
+          <div class="hud-stat">
+            <span class="hud-icon">🏁</span>
+            <span class="hud-num" id="hudScore">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-icon">📏</span>
+            <span class="hud-num" id="hudDistance">0m</span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="lives" id="hudLives"></div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-stat hud-shield" id="hudShield">
+            <span class="hud-icon">🛡️</span>
+            <span class="hud-label">护盾</span>
+          </div>
+          <button class="pause-btn" data-action="pause" aria-label="暂停">⏸</button>
+        </div>
+      </div>
+
+      <!-- 暂停层 -->
+      <div class="overlay overlay--pause" id="pauseOverlay">
+        <div class="modal-card">
+          <h3 class="modal-title">已暂停</h3>
+          <p class="modal-text">深呼吸，准备继续</p>
+          <div class="modal-buttons">
+            <button class="btn btn--primary btn--sm" data-action="resume">继续游戏</button>
+            <button class="btn btn--ghost btn--sm" data-action="quit">返回菜单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 移动端控制 -->
+      <div class="mobile-controls">
+        <div class="mc-jump" data-action="jump">跳</div>
+        <div class="mc-duck" data-action="duck">蹲</div>
+      </div>
+    </section>
+
+    <!-- ========== 结算界面 ========== -->
+    <div class="overlay overlay--gameover" id="gameOverOverlay">
+      <div class="modal-card modal-card--gameover">
+        <div class="result-emoji" id="resultEmoji">🏁</div>
+        <h3 class="modal-title" id="resultTitle">本局结束</h3>
+        <div class="result-score-block">
+          <div class="result-row">
+            <span class="result-label">本局得分</span>
+            <span class="result-value result-value--big" id="finalScore">0</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">最高分</span>
+            <span class="result-value" id="finalHighScore">0</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">跑出距离</span>
+            <span class="result-value" id="finalDistance">0m</span>
+          </div>
+        </div>
+        <div class="new-record" id="newRecord">★ 新纪录 ★</div>
+        <div class="modal-buttons">
+          <button class="btn btn--primary btn--sm" data-action="replay">再来一局</button>
+          <button class="btn btn--ghost btn--sm" data-action="quit">返回菜单</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 操作说明弹窗 ========== -->
+    <div class="overlay overlay--howto" id="howtoOverlay">
+      <div class="modal-card modal-card--howto">
+        <h3 class="modal-title">操作说明</h3>
+        <div class="howto-list">
+          <div class="howto-item">
+            <div class="key-cap">空格 / ↑</div>
+            <div class="howto-desc">跳跃越过障碍物</div>
+          </div>
+          <div class="howto-item">
+            <div class="key-cap key-cap--wide">↓</div>
+            <div class="howto-desc">蹲下钻过低矮障碍</div>
+          </div>
+          <div class="howto-item">
+            <div class="key-cap">P / Esc</div>
+            <div class="howto-desc">暂停 / 继续</div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">🧀</div>
+            <div class="howto-desc">收集奶酪 +10 分</div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">🛡️</div>
+            <div class="howto-desc">护盾抵挡一次撞击</div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">⚡</div>
+            <div class="howto-desc">短暂加速冲刺</div>
+          </div>
+        </div>
+        <div class="modal-buttons">
+          <button class="btn btn--primary btn--sm" data-action="close-howto">明白了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Toast 提示 ========== -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
